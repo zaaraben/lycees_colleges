@@ -1,0 +1,9 @@
+# Compresse les données de la carte (2,5 Mo -> ~200 Ko transférés)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE application/json application/geo+json
+</IfModule>
+# Les données changent une fois par an : le navigateur peut les garder 1 jour
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=86400"
+    Header unset Pragma
+</IfModule>

@@ -157,7 +157,7 @@ def to_merc(lon: float, lat: float) -> list[float]:
     R = 6378137.0
     x = R * math.radians(lon)
     y = R * math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
-    return [round(x, 4), round(y, 4)]
+    return [round(x), round(y)]  # précision au mètre, suffisante pour la carte
 
 
 def inum(v):
@@ -219,9 +219,8 @@ def construire_features(annee: int, geo: dict):
         feats.append({
             "type": "Feature", "id": f"etab.{i}",
             "geometry": {"type": "Point", "coordinates": to_merc(lon, lat)},
-            "geometry_name": "geom",
             "properties": {
-                "id": i, "uai": r.get("uai"), "etablissement": r.get("libelle_uai"),
+                "uai": r.get("uai"), "etablissement": r.get("libelle_uai"),
                 "type_etab": type_etab,
                 "secteur": secteur_lib(r.get("secteur")) or secteur_lib(g.get("secteur_public_prive_libe")),
                 "commune": r.get("libelle_commune") or g.get("libelle_commune"),
@@ -234,7 +233,6 @@ def construire_features(annee: int, geo: dict):
                 "taux_mention": inum(r.get("taux_men_total")),
                 "taux_acces": inum(r.get("taux_acces_2nde")),
                 "typologie": typologie(va_acces, va_reu),
-                "latitude": round(lat, 6), "longitude": round(lon, 6),
                 "annee": str(r.get("annee") or annee),
             },
         })
@@ -339,7 +337,7 @@ def main(argv=None) -> int:
         "numberReturned": len(feats),
         "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::3857"}},
     }
-    SORTIE_GEOJSON.write_text(json.dumps(fc, ensure_ascii=False), encoding="utf-8")
+    SORTIE_GEOJSON.write_text(json.dumps(fc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     maj_titre(annee)
     meta = {
         "annee_donnees": str(annee),
